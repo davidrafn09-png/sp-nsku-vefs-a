@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spænska B - Lokaprófs-námsvefur</title>
+<style>
+  :root{
+    --rojo:#c8102e;
+    --amarillo:#ffc400;
+    --crema:#fff8e7;
+    --dark:#222;
+    --muted:#666;
+    --green:#2a7a4f;
+    --green-light:#d6f1e2;
+    --red-light:#fde2e2;
+    --blue:#1f5fa3;
+    --bg:#fafafa;
+    --card:#ffffff;
+    --border:#e6e6e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--dark);line-height:1.55}
+  header{background:linear-gradient(135deg,var(--rojo),#a30d24);color:#fff;padding:18px 24px;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:22px;display:flex;align-items:center;gap:10px}
+  header .flag{display:inline-block;width:28px;height:18px;background:linear-gradient(to bottom,var(--rojo) 25%,var(--amarillo) 25% 75%,var(--rojo) 75%);border:1px solid #000;border-radius:2px}
+  nav{background:#fff;border-bottom:1px solid var(--border);padding:10px 16px;position:sticky;top:60px;z-index:40;overflow-x:auto;white-space:nowrap}
+  nav button{background:transparent;border:1px solid var(--border);padding:8px 14px;border-radius:20px;margin-right:6px;cursor:pointer;font-size:14px;font-weight:500;transition:.2s}
+  nav button:hover{background:var(--crema)}
+  nav button.active{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  main{max-width:1100px;margin:0 auto;padding:24px 18px 80px}
+  section.chapter{display:none;animation:fade .25s ease-in}
+  section.chapter.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{color:var(--rojo);border-bottom:3px solid var(--amarillo);padding-bottom:6px;margin-top:0}
+  h3{color:var(--blue);margin-top:28px}
+  h4{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .vocab{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14.5px}
+  .vocab .es{font-weight:600;color:var(--rojo)}
+  .vocab .is{color:var(--muted)}
+  table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;font-size:14.5px}
+  th{background:var(--crema);color:#000}
+  tr:nth-child(even) td{background:#fafafa}
+  .tip{background:var(--green-light);border-left:4px solid var(--green);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+  .warn{background:var(--red-light);border-left:4px solid var(--rojo);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+  .ex{background:#eef5fc;border-left:4px solid var(--blue);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+  .flashbox{display:flex;flex-direction:column;align-items:center;gap:12px;margin:14px 0}
+  .flashcard{width:100%;max-width:420px;height:160px;perspective:1000px;cursor:pointer}
+  .flashinner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flashcard.flipped .flashinner{transform:rotateY(180deg)}
+  .flashfront,.flashback{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:18px;border-radius:14px;font-size:22px;font-weight:600;text-align:center;border:2px solid var(--rojo)}
+  .flashfront{background:#fff;color:var(--rojo)}
+  .flashback{background:var(--rojo);color:#fff;transform:rotateY(180deg)}
+  .flashctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .flashctrl button,.btn{background:var(--rojo);color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:500}
+  .flashctrl button:hover,.btn:hover{background:#a30d24}
+  .btn.alt{background:var(--blue)}
+  .btn.alt:hover{background:#164a82}
+  .btn.green{background:var(--green)}
+  .progress{font-size:13px;color:var(--muted)}
+  .quiz{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:14px 0}
+  .q{margin:14px 0;padding:10px;border-bottom:1px dashed var(--border)}
+  .q:last-child{border-bottom:none}
+  .q .qtext{font-weight:500;margin-bottom:8px}
+  .q .opts{display:flex;flex-direction:column;gap:6px}
+  .q .opts label{padding:8px 12px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:#fdfdfd;font-size:14.5px}
+  .q .opts label:hover{background:var(--crema)}
+  .q .opts input{margin-right:8px}
+  .q.correct{background:var(--green-light);border-left:4px solid var(--green);padding-left:10px}
+  .q.wrong{background:var(--red-light);border-left:4px solid var(--rojo);padding-left:10px}
+  .q .feedback{font-size:13.5px;margin-top:6px;font-style:italic;color:var(--muted)}
+  .q input[type=text]{padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:14.5px;min-width:160px}
+  .results{font-size:16px;font-weight:600;margin-top:10px}
+  .small{font-size:13px;color:var(--muted)}
+  .topic-intro{background:linear-gradient(135deg,#fff8e7,#fff);border-left:5px solid var(--amarillo);padding:14px 18px;border-radius:8px;margin-bottom:18px}
+  .conj-table th{text-align:center}
+  .conj-table td{text-align:center}
+  .conj-table td:first-child{text-align:left;font-weight:600;background:var(--crema)}
+  details{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 14px;margin:8px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--rojo)}
+  .badge{display:inline-block;background:var(--amarillo);color:#000;padding:2px 8px;border-radius:10px;font-size:12px;margin-left:6px;vertical-align:middle}
+  footer{text-align:center;padding:30px 10px;color:var(--muted);font-size:13px}
+  @media (max-width:600px){
+    main{padding:14px 10px 80px}
+    nav{top:54px}
+    .flashfront,.flashback{font-size:18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="flag"></span> Spænska B – Námsvefur fyrir lokapróf <span class="badge">¡Buena suerte!</span></h1>
+</header>
+
+<nav id="topnav">
+  <button data-target="inicio" class="active">Heim</button>
+  <button data-target="upprifjun">Upprifjun</button>
+  <button data-target="fot">Föt &amp; litir</button>
+  <button data-target="klukkan">Klukkan</button>
+  <button data-target="daglegt">Daglegar athafnir</button>
+  <button data-target="matur">Maturinn</button>
+  <button data-target="hus">Húsið</button>
+  <button data-target="fritimi">Frítíminn</button>
+  <button data-target="gustar">Gustar</button>
+  <button data-target="matvoru">Matvörubúðin</button>
+  <button data-target="veitinga">Veitingastaður</button>
+  <button data-target="lokaprof">Lokaæfing</button>
+</nav>
+
+<main>
+
+<section id="inicio" class="chapter active">
+  <div class="topic-intro">
+    <h2 style="border:none;padding:0;margin:0">¡Hola, Julián! 👋</h2>
+    <p>Velkominn á námsvefinn þinn. Hér finnur þú allt sem þú þarft að kunna fyrir lokaprófið í spænsku B – orðaforða, málfræði, æfingar og lokapróf. Smelltu á flipana hér að ofan til þess að fara á milli kafla.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Hvernig á að nota síðuna</h3>
+    <ul>
+      <li><b>Orðaforði</b> – sjáðu spænsk/íslensk orð hlið við hlið.</li>
+      <li><b>Flashcards</b> – smelltu á spjaldið til þess að snúa því.</li>
+      <li><b>Málfræði</b> – stuttar skýringar og töflur.</li>
+      <li><b>Æfingar (quiz)</b> – svaraðu og fáðu strax endurgjöf.</li>
+      <li><b>Lokaæfing</b> – blandað próf úr öllum köflum.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Efnisyfirlit prófsins</h3>
+    <ol>
+      <li>Upprifjun – kynningar</li>
+      <li>Föt og fylgihlutir + litir + beint andlag</li>
+      <li>Klukkan</li>
+      <li>Daglegar athafnir – afturbeygðar &amp; óreglulegar sagnir</li>
+      <li>Maturinn</li>
+      <li>Húsið – herbergi, húsgögn, staðsetningarorð, ser/estar/tener/hay</li>
+      <li>Frítíminn</li>
+      <li>Gustar – gustar, encantar, interesar, molestar, flipar</li>
+      <li>Í matvörubúðinni</li>
+      <li>Á veitingastað</li>
+    </ol>
+  </div>
+</section>
+
+<section id="upprifjun" class="chapter">
+  <h2>Upprifjun – Kynningar</h2>
+  <div class="topic-intro">Þú átt að geta kynnt sjálfan þig og aðra: nafn, aldur, hvaðan þú ert, hvar þú býrð, fjölskyldu, áhugamál.</div>
+
+  <div class="card">
+    <h3>Lykilfrasar</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">Me llamo…</span><span class="is">Ég heiti…</span></div>
+      <div class="vocab"><span class="es">¿Cómo te llamas?</span><span class="is">Hvað heitir þú?</span></div>
+      <div class="vocab"><span class="es">Tengo 16 años</span><span class="is">Ég er 16 ára</span></div>
+      <div class="vocab"><span class="es">¿Cuántos años tienes?</span><span class="is">Hvað ertu gamall?</span></div>
+      <div class="vocab"><span class="es">Soy de Islandia</span><span class="is">Ég er frá Íslandi</span></div>
+      <div class="vocab"><span class="es">Vivo en Reikiavik</span><span class="is">Ég bý í Reykjavík</span></div>
+      <div class="vocab"><span class="es">Estudio español</span><span class="is">Ég læri spænsku</span></div>
+      <div class="vocab"><span class="es">Hablo islandés e inglés</span><span class="is">Ég tala íslensku og ensku</span></div>
+      <div class="vocab"><span class="es">Mi padre se llama…</span><span class="is">Pabbi minn heitir…</span></div>
+      <div class="vocab"><span class="es">Mi madre se llama…</span><span class="is">Mamma mín heitir…</span></div>
+      <div class="vocab"><span class="es">Tengo un hermano</span><span class="is">Ég á bróður</span></div>
+      <div class="vocab"><span class="es">Tengo una hermana</span><span class="is">Ég á systur</span></div>
+      <div class="vocab"><span class="es">No tengo hermanos</span><span class="is">Ég á engin systkini</span></div>
+      <div class="vocab"><span class="es">Mi mejor amigo/a se llama…</span><span class="is">Besti vinur/vinkona heitir…</span></div>
+      <div class="vocab"><span class="es">Encantado/a</span><span class="is">Gaman að hitta þig</span></div>
+      <div class="vocab"><span class="es">Mucho gusto</span><span class="is">Gleður mig</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tölur 0-100</h3>
+    <table>
+      <tr><th>0-10</th><td>cero, uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez</td></tr>
+      <tr><th>11-15</th><td>once, doce, trece, catorce, quince</td></tr>
+      <tr><th>16-20</th><td>dieciséis, diecisiete, dieciocho, diecinueve, veinte</td></tr>
+      <tr><th>21-29</th><td>veintiuno, veintidós, veintitrés … veintinueve</td></tr>
+      <tr><th>30-100</th><td>treinta, cuarenta, cincuenta, sesenta, setenta, ochenta, noventa, cien</td></tr>
+    </table>
+    <div class="tip">Til þess að segja t.d. <i>31</i> segir maður <b>treinta y uno</b>, <i>45</i> = <b>cuarenta y cinco</b>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Persónufornöfn &amp; ser/tener</h3>
+    <table class="conj-table">
+      <tr><th></th><th>SER (að vera)</th><th>TENER (að eiga / hafa)</th><th>LLAMARSE (að heita)</th></tr>
+      <tr><td>yo</td><td>soy</td><td>tengo</td><td>me llamo</td></tr>
+      <tr><td>tú</td><td>eres</td><td>tienes</td><td>te llamas</td></tr>
+      <tr><td>él/ella/usted</td><td>es</td><td>tiene</td><td>se llama</td></tr>
+      <tr><td>nosotros/as</td><td>somos</td><td>tenemos</td><td>nos llamamos</td></tr>
+      <tr><td>vosotros/as</td><td>sois</td><td>tenéis</td><td>os llamáis</td></tr>
+      <tr><td>ellos/ellas/ustedes</td><td>son</td><td>tienen</td><td>se llaman</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – Kynningar</h3>
+    <div class="quiz" id="quiz-upprifjun"></div>
+    <button class="btn" data-quiz="upprifjun">Athuga svör</button>
+    <div class="results" id="result-upprifjun"></div>
+  </div>
+</section>
+
+<section id="fot" class="chapter">
+  <h2>Föt, fylgihlutir, litir &amp; beint andlag</h2>
+  <div class="topic-intro">Þú þarft að geta lýst fötum og fylgihlutum (eintala/fleirtala), notað liti og lýsingarorð sem passa við kynið og töluna, skilið samtal í fatabúð og notað <b>beint andlag</b> (lo/la/los/las).</div>
+
+  <div class="card">
+    <h3>Föt – orðaforði</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">la camisa</span><span class="is">skyrta</span></div>
+      <div class="vocab"><span class="es">la camiseta</span><span class="is">stuttermabolur</span></div>
+      <div class="vocab"><span class="es">la blusa</span><span class="is">blússa</span></div>
+      <div class="vocab"><span class="es">el vestido</span><span class="is">kjóll</span></div>
+      <div class="vocab"><span class="es">la falda</span><span class="is">pils</span></div>
+      <div class="vocab"><span class="es">los pantalones</span><span class="is">buxur</span></div>
+      <div class="vocab"><span class="es">los vaqueros</span><span class="is">gallabuxur</span></div>
+      <div class="vocab"><span class="es">los pantalones cortos</span><span class="is">stuttbuxur</span></div>
+      <div class="vocab"><span class="es">la chaqueta</span><span class="is">jakki</span></div>
+      <div class="vocab"><span class="es">el abrigo</span><span class="is">úlpa / yfirhöfn</span></div>
+      <div class="vocab"><span class="es">la sudadera</span><span class="is">peysa</span></div>
+      <div class="vocab"><span class="es">la sudadera con capucha</span><span class="is">hettupeysa</span></div>
+      <div class="vocab"><span class="es">el jersey</span><span class="is">peysa</span></div>
+      <div class="vocab"><span class="es">los calcetines</span><span class="is">sokkar</span></div>
+      <div class="vocab"><span class="es">los zapatos</span><span class="is">skór</span></div>
+      <div class="vocab"><span class="es">los zapatos de tacón</span><span class="is">háhælaðir skór</span></div>
+      <div class="vocab"><span class="es">las zapatillas</span><span class="is">strigaskór</span></div>
+      <div class="vocab"><span class="es">las botas</span><span class="is">stígvél</span></div>
+      <div class="vocab"><span class="es">las sandalias</span><span class="is">sandalar</span></div>
+      <div class="vocab"><span class="es">el bañador</span><span class="is">sundföt</span></div>
+      <div class="vocab"><span class="es">el biquini</span><span class="is">bikiní</span></div>
+      <div class="vocab"><span class="es">el pijama</span><span class="is">náttföt</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Fylgihlutir &amp; aukahlutir</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el bolso</span><span class="is">taska</span></div>
+      <div class="vocab"><span class="es">la mochila</span><span class="is">bakpoki</span></div>
+      <div class="vocab"><span class="es">la cartera</span><span class="is">veski</span></div>
+      <div class="vocab"><span class="es">el sombrero</span><span class="is">hattur</span></div>
+      <div class="vocab"><span class="es">la gorra</span><span class="is">derhúfa</span></div>
+      <div class="vocab"><span class="es">los pendientes</span><span class="is">eyrnalokkar</span></div>
+      <div class="vocab"><span class="es">el collar</span><span class="is">hálsmen</span></div>
+      <div class="vocab"><span class="es">el anillo</span><span class="is">hringur</span></div>
+      <div class="vocab"><span class="es">la pulsera</span><span class="is">armband</span></div>
+      <div class="vocab"><span class="es">el cinturón</span><span class="is">belti</span></div>
+      <div class="vocab"><span class="es">la corbata</span><span class="is">bindi</span></div>
+      <div class="vocab"><span class="es">la bufanda</span><span class="is">treff</span></div>
+      <div class="vocab"><span class="es">los guantes</span><span class="is">hanskar</span></div>
+      <div class="vocab"><span class="es">las gafas</span><span class="is">gleraugu</span></div>
+      <div class="vocab"><span class="es">las gafas de sol</span><span class="is">sólgleraugu</span></div>
+      <div class="vocab"><span class="es">el reloj</span><span class="is">úr</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Litir (los colores)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">rojo / roja</span><span class="is">rauður</span></div>
+      <div class="vocab"><span class="es">azul</span><span class="is">blár</span></div>
+      <div class="vocab"><span class="es">verde</span><span class="is">grænn</span></div>
+      <div class="vocab"><span class="es">amarillo / amarilla</span><span class="is">gulur</span></div>
+      <div class="vocab"><span class="es">blanco / blanca</span><span class="is">hvítur</span></div>
+      <div class="vocab"><span class="es">negro / negra</span><span class="is">svartur</span></div>
+      <div class="vocab"><span class="es">gris</span><span class="is">grár</span></div>
+      <div class="vocab"><span class="es">rosa</span><span class="is">bleikur</span></div>
+      <div class="vocab"><span class="es">naranja</span><span class="is">appelsínugulur</span></div>
+      <div class="vocab"><span class="es">morado / morada</span><span class="is">fjólublár</span></div>
+      <div class="vocab"><span class="es">marrón</span><span class="is">brúnn</span></div>
+    </div>
+    <div class="tip"><b>Munaðu:</b> litir verða að passa við kyn og tölu nafnorðsins. <i>la falda <b>roja</b></i> – <i>los zapatos <b>rojos</b></i> – <i>las camisetas <b>rojas</b></i>. Litir sem enda á <b>-e</b> (verde) eða samhljóða (azul, gris, marrón) breytast bara í fleirtölu: <i>las camisas <b>verdes</b></i>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Lýsingarorð úr kaflanum</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">caro / cara</span><span class="is">dýrt</span></div>
+      <div class="vocab"><span class="es">barato / barata</span><span class="is">ódýrt</span></div>
+      <div class="vocab"><span class="es">bonito / bonita</span><span class="is">fallegt</span></div>
+      <div class="vocab"><span class="es">feo / fea</span><span class="is">ljótt</span></div>
+      <div class="vocab"><span class="es">nuevo / nueva</span><span class="is">nýtt</span></div>
+      <div class="vocab"><span class="es">viejo / vieja</span><span class="is">gamalt</span></div>
+      <div class="vocab"><span class="es">corto / corta</span><span class="is">stutt</span></div>
+      <div class="vocab"><span class="es">largo / larga</span><span class="is">langt</span></div>
+      <div class="vocab"><span class="es">estrecho / estrecha</span><span class="is">þröngt</span></div>
+      <div class="vocab"><span class="es">ancho / ancha</span><span class="is">víður</span></div>
+      <div class="vocab"><span class="es">de rayas</span><span class="is">röndótt</span></div>
+      <div class="vocab"><span class="es">de seda</span><span class="is">úr silki</span></div>
+      <div class="vocab"><span class="es">precioso / preciosa</span><span class="is">glæsilegt</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Samtal í fatabúð (frasar)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">¿Puedo ayudarte?</span><span class="is">Get ég hjálpað þér?</span></div>
+      <div class="vocab"><span class="es">¿Puedo ver…?</span><span class="is">Má ég sjá…?</span></div>
+      <div class="vocab"><span class="es">¿Cuánto cuesta?</span><span class="is">Hvað kostar þetta?</span></div>
+      <div class="vocab"><span class="es">¿Cuánto cuestan?</span><span class="is">Hvað kosta þeir/þær?</span></div>
+      <div class="vocab"><span class="es">¿Me lo/la puedo probar?</span><span class="is">Má ég máta?</span></div>
+      <div class="vocab"><span class="es">¿Dónde están los probadores?</span><span class="is">Hvar eru mátunarklefarnir?</span></div>
+      <div class="vocab"><span class="es">¿Cómo me queda?</span><span class="is">Hvernig fer þetta mér?</span></div>
+      <div class="vocab"><span class="es">Te queda muy bien</span><span class="is">Þetta fer þér mjög vel</span></div>
+      <div class="vocab"><span class="es">Es muy estrecha</span><span class="is">Þetta er mjög þröngt</span></div>
+      <div class="vocab"><span class="es">No me la llevo</span><span class="is">Ég kaupi þetta ekki</span></div>
+      <div class="vocab"><span class="es">Sí, la voy a comprar</span><span class="is">Já, ég ætla að kaupa það</span></div>
+      <div class="vocab"><span class="es">¿Cómo vas a pagar?</span><span class="is">Hvernig ætlar þú að borga?</span></div>
+      <div class="vocab"><span class="es">En efectivo</span><span class="is">Með reiðufé</span></div>
+      <div class="vocab"><span class="es">Con tarjeta</span><span class="is">Með korti</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Beint andlag (lo / la / los / las)</h3>
+    <p>Beint andlag svarar spurningunni <i>hvern? / hvað?</i> Á spænsku setjum við fornafn fyrir framan beygða sögn í stað þess að endurtaka nafnorðið.</p>
+    <table>
+      <tr><th>Kyn / tala</th><th>Fornafn</th><th>Dæmi</th></tr>
+      <tr><td>kk eintala</td><td><b>lo</b></td><td>¿Compras el bolso? Sí, <b>lo</b> compro.</td></tr>
+      <tr><td>kvk eintala</td><td><b>la</b></td><td>¿Compras la falda? Sí, <b>la</b> compro.</td></tr>
+      <tr><td>kk fleirtala</td><td><b>los</b></td><td>¿Tienes los zapatos? Sí, <b>los</b> tengo.</td></tr>
+      <tr><td>kvk fleirtala</td><td><b>las</b></td><td>¿Ves las gafas? Sí, <b>las</b> veo.</td></tr>
+    </table>
+    <div class="tip">Sömuleiðis: ¿Quieres el vestido? – Sí, <b>lo</b> quiero. – No, no <b>lo</b> quiero.</div>
+  </div>
+
+  <div class="card">
+    <h3>Flashcards – föt &amp; litir</h3>
+    <div class="flashbox" data-deck="fot"></div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – föt, litir &amp; beint andlag</h3>
+    <div class="quiz" id="quiz-fot"></div>
+    <button class="btn" data-quiz="fot">Athuga svör</button>
+    <div class="results" id="result-fot"></div>
+  </div>
+</section>
+
+<section id="klukkan" class="chapter">
+  <h2>Klukkan – ¿Qué hora es?</h2>
+  <div class="topic-intro">Þú þarft að geta sagt hvað klukkan er (<i>son las / es la</i>) og sagt klukkan hvað eitthvað gerist (<i>a la / a las</i>).</div>
+
+  <div class="card">
+    <h3>Hvernig á að segja tímann</h3>
+    <table>
+      <tr><th>Spænska</th><th>Íslenska</th></tr>
+      <tr><td>¿Qué hora es?</td><td>Hvað er klukkan?</td></tr>
+      <tr><td><b>Es la</b> una</td><td>Klukkan er eitt</td></tr>
+      <tr><td><b>Son las</b> dos / tres / cuatro …</td><td>Klukkan er tvö / þrjú / fjögur …</td></tr>
+      <tr><td>Es la una <b>y cuarto</b></td><td>Kortér yfir eitt (1:15)</td></tr>
+      <tr><td>Son las tres <b>y media</b></td><td>Hálf fjögur (3:30)</td></tr>
+      <tr><td>Son las cinco <b>menos cuarto</b></td><td>Kortér í fimm (4:45)</td></tr>
+      <tr><td>Son las siete <b>y diez</b></td><td>Tíu mínútur yfir sjö (7:10)</td></tr>
+      <tr><td>Son las nueve <b>menos veinte</b></td><td>Tuttugu í níu (8:40)</td></tr>
+      <tr><td>Es mediodía / Es medianoche</td><td>Það er hádegi / miðnætti</td></tr>
+      <tr><td>en punto</td><td>á sléttu (t.d. 7:00)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>«Klukkan hvað gerist eitthvað?» – ¿A qué hora?</h3>
+    <table>
+      <tr><th>Spurning / svar</th><th>Þýðing</th></tr>
+      <tr><td>¿A qué hora empieza la película?</td><td>Klukkan hvað byrjar bíómyndin?</td></tr>
+      <tr><td><b>A la</b> una</td><td>Klukkan eitt</td></tr>
+      <tr><td><b>A las</b> ocho y media</td><td>Klukkan hálf níu</td></tr>
+      <tr><td>A las diez de la noche</td><td>Klukkan tíu um kvöldið</td></tr>
+    </table>
+    <div class="warn"><b>Munaðu:</b> <i>es la / a la</i> bara fyrir klukkan eitt (1). Allt annað: <i>son las / a las</i>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Tími dagsins</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">de la mañana</span><span class="is">um morguninn</span></div>
+      <div class="vocab"><span class="es">del mediodía</span><span class="is">um hádegi</span></div>
+      <div class="vocab"><span class="es">de la tarde</span><span class="is">síðdegis</span></div>
+      <div class="vocab"><span class="es">de la noche</span><span class="is">um kvöldið / nóttina</span></div>
+      <div class="vocab"><span class="es">en punto</span><span class="is">á sléttu</span></div>
+      <div class="vocab"><span class="es">temprano</span><span class="is">snemma</span></div>
+      <div class="vocab"><span class="es">tarde</span><span class="is">seint</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – klukkan</h3>
+    <div class="quiz" id="quiz-klukkan"></div>
+    <button class="btn" data-quiz="klukkan">Athuga svör</button>
+    <div class="results" id="result-klukkan"></div>
+  </div>
+</section>
+
+<section id="daglegt" class="chapter">
+  <h2>Daglegar athafnir – afturbeygðar &amp; óreglulegar sagnir</h2>
+  <div class="topic-intro">Þú þarft að kunna að beygja afturbeygðar sagnir, vita hverjar af sögnunum eru óreglulegar og kunna að beygja þær, og getað sagt frá daglegu lífi.</div>
+
+  <div class="card">
+    <h3>Afturbeygðar sagnir – hvernig þær virka</h3>
+    <p>Afturbeygðar sagnir enda á <b>-se</b> í nafnhætti og þurfa fornafn fyrir framan beygða sögn: <b>me, te, se, nos, os, se</b>. Þetta þýðir að einhver gerir eitthvað við sjálfan sig.</p>
+    <table class="conj-table">
+      <tr><th></th><th>levantarse (að rísa á fætur)</th><th>ducharse (að fara í sturtu)</th><th>vestirse (að klæða sig, e→i)</th></tr>
+      <tr><td>yo</td><td>me levanto</td><td>me ducho</td><td>me visto</td></tr>
+      <tr><td>tú</td><td>te levantas</td><td>te duchas</td><td>te vistes</td></tr>
+      <tr><td>él/ella</td><td>se levanta</td><td>se ducha</td><td>se viste</td></tr>
+      <tr><td>nosotros</td><td>nos levantamos</td><td>nos duchamos</td><td>nos vestimos</td></tr>
+      <tr><td>vosotros</td><td>os levantáis</td><td>os ducháis</td><td>os vestís</td></tr>
+      <tr><td>ellos/ellas</td><td>se levantan</td><td>se duchan</td><td>se visten</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Algengar afturbeygðar sagnir</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">levantarse</span><span class="is">að fara á fætur</span></div>
+      <div class="vocab"><span class="es">despertarse (e→ie)</span><span class="is">að vakna</span></div>
+      <div class="vocab"><span class="es">ducharse</span><span class="is">að fara í sturtu</span></div>
+      <div class="vocab"><span class="es">lavarse</span><span class="is">að þvo sér</span></div>
+      <div class="vocab"><span class="es">cepillarse los dientes</span><span class="is">að bursta tennur</span></div>
+      <div class="vocab"><span class="es">peinarse</span><span class="is">að greiða sér</span></div>
+      <div class="vocab"><span class="es">afeitarse</span><span class="is">að raka sig</span></div>
+      <div class="vocab"><span class="es">maquillarse</span><span class="is">að setja á sig farða</span></div>
+      <div class="vocab"><span class="es">vestirse (e→i)</span><span class="is">að klæða sig</span></div>
+      <div class="vocab"><span class="es">ponerse (la ropa)</span><span class="is">að fara í (fötin)</span></div>
+      <div class="vocab"><span class="es">quitarse</span><span class="is">að fara úr</span></div>
+      <div class="vocab"><span class="es">relajarse</span><span class="is">að slaka á</span></div>
+      <div class="vocab"><span class="es">acostarse (o→ue)</span><span class="is">að fara að sofa</span></div>
+      <div class="vocab"><span class="es">dormirse (o→ue)</span><span class="is">að sofna</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Reglulegar sagnir í kaflanum</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">desayunar</span><span class="is">að borða morgunmat</span></div>
+      <div class="vocab"><span class="es">terminar</span><span class="is">að klára</span></div>
+      <div class="vocab"><span class="es">cenar</span><span class="is">að borða kvöldmat</span></div>
+      <div class="vocab"><span class="es">tomar</span><span class="is">að taka / drekka</span></div>
+      <div class="vocab"><span class="es">practicar</span><span class="is">að æfa</span></div>
+      <div class="vocab"><span class="es">pasear</span><span class="is">að ganga / labba</span></div>
+      <div class="vocab"><span class="es">leer</span><span class="is">að lesa</span></div>
+      <div class="vocab"><span class="es">comer</span><span class="is">að borða</span></div>
+      <div class="vocab"><span class="es">estudiar</span><span class="is">að læra</span></div>
+      <div class="vocab"><span class="es">trabajar</span><span class="is">að vinna</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Hljóðbreytingasagnir (e→ie, e→i, o→ue)</h3>
+    <table class="conj-table">
+      <tr><th></th><th>empezar (e→ie) byrja</th><th>volver (o→ue) snúa aftur</th><th>jugar (u→ue) leika</th><th>almorzar (o→ue) hádegismatur</th></tr>
+      <tr><td>yo</td><td>empiezo</td><td>vuelvo</td><td>juego</td><td>almuerzo</td></tr>
+      <tr><td>tú</td><td>empiezas</td><td>vuelves</td><td>juegas</td><td>almuerzas</td></tr>
+      <tr><td>él/ella</td><td>empieza</td><td>vuelve</td><td>juega</td><td>almuerza</td></tr>
+      <tr><td>nosotros</td><td>empezamos</td><td>volvemos</td><td>jugamos</td><td>almorzamos</td></tr>
+      <tr><td>vosotros</td><td>empezáis</td><td>volvéis</td><td>jugáis</td><td>almorzáis</td></tr>
+      <tr><td>ellos/ellas</td><td>empiezan</td><td>vuelven</td><td>juegan</td><td>almuerzan</td></tr>
+    </table>
+    <div class="tip">Hljóðbreytingin verður <b>ekki</b> í nosotros / vosotros.</div>
+  </div>
+
+  <div class="card">
+    <h3>Óreglulegar sagnir</h3>
+    <table class="conj-table">
+      <tr><th></th><th>SER</th><th>ESTAR</th><th>IR</th><th>TENER</th><th>HACER</th></tr>
+      <tr><td>yo</td><td>soy</td><td>estoy</td><td>voy</td><td>tengo</td><td>hago</td></tr>
+      <tr><td>tú</td><td>eres</td><td>estás</td><td>vas</td><td>tienes</td><td>haces</td></tr>
+      <tr><td>él/ella</td><td>es</td><td>está</td><td>va</td><td>tiene</td><td>hace</td></tr>
+      <tr><td>nosotros</td><td>somos</td><td>estamos</td><td>vamos</td><td>tenemos</td><td>hacemos</td></tr>
+      <tr><td>vosotros</td><td>sois</td><td>estáis</td><td>vais</td><td>tenéis</td><td>hacéis</td></tr>
+      <tr><td>ellos/ellas</td><td>son</td><td>están</td><td>van</td><td>tienen</td><td>hacen</td></tr>
+    </table>
+    <table class="conj-table" style="margin-top:10px">
+      <tr><th></th><th>VER</th><th>VENIR</th><th>SALIR</th><th>COGER</th><th>DECIR (e→i)</th></tr>
+      <tr><td>yo</td><td>veo</td><td>vengo</td><td>salgo</td><td>cojo</td><td>digo</td></tr>
+      <tr><td>tú</td><td>ves</td><td>vienes</td><td>sales</td><td>coges</td><td>dices</td></tr>
+      <tr><td>él/ella</td><td>ve</td><td>viene</td><td>sale</td><td>coge</td><td>dice</td></tr>
+      <tr><td>nosotros</td><td>vemos</td><td>venimos</td><td>salimos</td><td>cogemos</td><td>decimos</td></tr>
+      <tr><td>vosotros</td><td>veis</td><td>venís</td><td>salís</td><td>cogéis</td><td>decís</td></tr>
+      <tr><td>ellos/ellas</td><td>ven</td><td>vienen</td><td>salen</td><td>cogen</td><td>dicen</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Dagleg setning – mynstur</h3>
+    <div class="ex">
+      Por la mañana, <b>me despierto</b> a las siete, <b>me levanto</b> y <b>me ducho</b>. Después <b>desayuno</b> y <b>me visto</b>. <b>Voy</b> al instituto a las ocho. <b>Como</b> a la una. Por la tarde <b>hago</b> los deberes y <b>juego</b> al fútbol. <b>Ceno</b> a las ocho y <b>me acuesto</b> a las once.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Flashcards – sagnir</h3>
+    <div class="flashbox" data-deck="sagnir"></div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – sagnir</h3>
+    <div class="quiz" id="quiz-daglegt"></div>
+    <button class="btn" data-quiz="daglegt">Athuga svör</button>
+    <div class="results" id="result-daglegt"></div>
+  </div>
+</section>
+
+<section id="matur" class="chapter">
+  <h2>Maturinn – orðaforði</h2>
+  <div class="topic-intro">Þú átt að þekkja orðin yfir matsmálstíma og helstu mat sem var fjallað um í kaflanum.</div>
+
+  <div class="card">
+    <h3>Matsmálstímar</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el desayuno</span><span class="is">morgunmatur</span></div>
+      <div class="vocab"><span class="es">desayunar</span><span class="is">að borða morgunmat</span></div>
+      <div class="vocab"><span class="es">el almuerzo</span><span class="is">hádegismatur</span></div>
+      <div class="vocab"><span class="es">almorzar (o→ue)</span><span class="is">að borða hádegismat</span></div>
+      <div class="vocab"><span class="es">la comida</span><span class="is">aðalmáltíð</span></div>
+      <div class="vocab"><span class="es">comer</span><span class="is">að borða</span></div>
+      <div class="vocab"><span class="es">la merienda</span><span class="is">millimál / snarl</span></div>
+      <div class="vocab"><span class="es">merendar (e→ie)</span><span class="is">að borða snarl</span></div>
+      <div class="vocab"><span class="es">la cena</span><span class="is">kvöldmatur</span></div>
+      <div class="vocab"><span class="es">cenar</span><span class="is">að borða kvöldmat</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Algengur matur</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el pan</span><span class="is">brauð</span></div>
+      <div class="vocab"><span class="es">los huevos</span><span class="is">egg</span></div>
+      <div class="vocab"><span class="es">la leche</span><span class="is">mjólk</span></div>
+      <div class="vocab"><span class="es">el café</span><span class="is">kaffi</span></div>
+      <div class="vocab"><span class="es">el zumo</span><span class="is">safi</span></div>
+      <div class="vocab"><span class="es">el cereal</span><span class="is">morgunkorn</span></div>
+      <div class="vocab"><span class="es">la fruta</span><span class="is">ávextir</span></div>
+      <div class="vocab"><span class="es">las verduras</span><span class="is">grænmeti</span></div>
+      <div class="vocab"><span class="es">el arroz</span><span class="is">hrísgrjón</span></div>
+      <div class="vocab"><span class="es">la pasta</span><span class="is">pasta</span></div>
+      <div class="vocab"><span class="es">el pollo</span><span class="is">kjúklingur</span></div>
+      <div class="vocab"><span class="es">la carne</span><span class="is">kjöt</span></div>
+      <div class="vocab"><span class="es">el pescado</span><span class="is">fiskur</span></div>
+      <div class="vocab"><span class="es">la sopa</span><span class="is">súpa</span></div>
+      <div class="vocab"><span class="es">la ensalada</span><span class="is">salat</span></div>
+      <div class="vocab"><span class="es">el bocadillo</span><span class="is">samloka</span></div>
+      <div class="vocab"><span class="es">el queso</span><span class="is">ostur</span></div>
+      <div class="vocab"><span class="es">el jamón</span><span class="is">skinka</span></div>
+      <div class="vocab"><span class="es">el yogur</span><span class="is">jógúrt</span></div>
+      <div class="vocab"><span class="es">el chocolate</span><span class="is">súkkulaði</span></div>
+      <div class="vocab"><span class="es">el helado</span><span class="is">ís</span></div>
+      <div class="vocab"><span class="es">la tarta / la torta</span><span class="is">kaka</span></div>
+      <div class="vocab"><span class="es">el flan</span><span class="is">búðingur</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Réttir í kaflanum (kvöldmatur)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">pescado con patatas y verduras</span><span class="is">fiskur með kartöflum og grænmeti</span></div>
+      <div class="vocab"><span class="es">ensalada mixta</span><span class="is">blandað salat</span></div>
+      <div class="vocab"><span class="es">pollo con arroz / patatas</span><span class="is">kjúklingur með hrísgrjónum / kartöflum</span></div>
+      <div class="vocab"><span class="es">salmón con brócoli</span><span class="is">lax með brokkólí</span></div>
+      <div class="vocab"><span class="es">solomillo de ternera</span><span class="is">nautalund</span></div>
+      <div class="vocab"><span class="es">bistec con salsa</span><span class="is">steik með sósu</span></div>
+      <div class="vocab"><span class="es">chuleta de cordero</span><span class="is">lambakótiletta</span></div>
+      <div class="vocab"><span class="es">chuleta de ternera</span><span class="is">nautakótiletta</span></div>
+      <div class="vocab"><span class="es">pizza con salami</span><span class="is">pizza með salami</span></div>
+      <div class="vocab"><span class="es">atún con arroz y salsa</span><span class="is">túnfiskur með hrísgrjónum og sósu</span></div>
+      <div class="vocab"><span class="es">hamburguesa y patatas fritas</span><span class="is">hamborgari og franskar</span></div>
+      <div class="vocab"><span class="es">agua con gas</span><span class="is">sódavatn</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – maturinn</h3>
+    <div class="quiz" id="quiz-matur"></div>
+    <button class="btn" data-quiz="matur">Athuga svör</button>
+    <div class="results" id="result-matur"></div>
+  </div>
+</section>
+
+<section id="hus" class="chapter">
+  <h2>Húsið – herbergi, húsgögn, staðsetning + ser/estar/tener/hay</h2>
+  <div class="topic-intro">Þú átt að þekkja orðin yfir herbergin, helstu húsgögn, kunna staðsetningarorð (a la izquierda, al lado de, …) og kunna að nota <b>ser, estar, tener</b> og <b>hay</b>.</div>
+
+  <div class="card">
+    <h3>Herbergi (las habitaciones)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el salón</span><span class="is">stofa</span></div>
+      <div class="vocab"><span class="es">la cocina</span><span class="is">eldhús</span></div>
+      <div class="vocab"><span class="es">el dormitorio</span><span class="is">svefnherbergi</span></div>
+      <div class="vocab"><span class="es">la habitación</span><span class="is">herbergi</span></div>
+      <div class="vocab"><span class="es">el cuarto de baño</span><span class="is">baðherbergi</span></div>
+      <div class="vocab"><span class="es">el comedor</span><span class="is">borðstofa</span></div>
+      <div class="vocab"><span class="es">el ático</span><span class="is">háaloft</span></div>
+      <div class="vocab"><span class="es">el sótano</span><span class="is">kjallari</span></div>
+      <div class="vocab"><span class="es">la entrada</span><span class="is">inngangur / forstofa</span></div>
+      <div class="vocab"><span class="es">la oficina</span><span class="is">skrifstofa</span></div>
+      <div class="vocab"><span class="es">el pasillo</span><span class="is">gangur</span></div>
+      <div class="vocab"><span class="es">la escalera</span><span class="is">stigi</span></div>
+      <div class="vocab"><span class="es">la terraza</span><span class="is">verönd</span></div>
+      <div class="vocab"><span class="es">el balcón</span><span class="is">svalir</span></div>
+      <div class="vocab"><span class="es">el jardín</span><span class="is">garður</span></div>
+      <div class="vocab"><span class="es">el garaje</span><span class="is">bílskúr</span></div>
+      <div class="vocab"><span class="es">la piscina</span><span class="is">sundlaug</span></div>
+      <div class="vocab"><span class="es">el piso / la planta</span><span class="is">hæð (í húsi)</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Húsgögn og hlutir</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el sofá</span><span class="is">sófi</span></div>
+      <div class="vocab"><span class="es">el sillón</span><span class="is">hægindastóll</span></div>
+      <div class="vocab"><span class="es">la silla</span><span class="is">stóll</span></div>
+      <div class="vocab"><span class="es">la mesa</span><span class="is">borð</span></div>
+      <div class="vocab"><span class="es">la cama</span><span class="is">rúm</span></div>
+      <div class="vocab"><span class="es">el armario</span><span class="is">skápur</span></div>
+      <div class="vocab"><span class="es">la estantería</span><span class="is">bókahilla</span></div>
+      <div class="vocab"><span class="es">la lámpara</span><span class="is">lampi</span></div>
+      <div class="vocab"><span class="es">la ventana</span><span class="is">gluggi</span></div>
+      <div class="vocab"><span class="es">la puerta</span><span class="is">hurð</span></div>
+      <div class="vocab"><span class="es">el espejo</span><span class="is">spegill</span></div>
+      <div class="vocab"><span class="es">la alfombra</span><span class="is">teppi</span></div>
+      <div class="vocab"><span class="es">el cuadro</span><span class="is">mynd / málverk</span></div>
+      <div class="vocab"><span class="es">la planta</span><span class="is">planta</span></div>
+      <div class="vocab"><span class="es">el reloj</span><span class="is">klukka</span></div>
+      <div class="vocab"><span class="es">la nevera / el frigorífico</span><span class="is">ísskápur</span></div>
+      <div class="vocab"><span class="es">el horno</span><span class="is">ofn</span></div>
+      <div class="vocab"><span class="es">la lavadora</span><span class="is">þvottavél</span></div>
+      <div class="vocab"><span class="es">el lavabo</span><span class="is">vaskur</span></div>
+      <div class="vocab"><span class="es">la ducha</span><span class="is">sturta</span></div>
+      <div class="vocab"><span class="es">la bañera</span><span class="is">baðkar</span></div>
+      <div class="vocab"><span class="es">el inodoro</span><span class="is">klósett</span></div>
+      <div class="vocab"><span class="es">la toalla</span><span class="is">handklæði</span></div>
+      <div class="vocab"><span class="es">la chimenea</span><span class="is">arinn</span></div>
+      <div class="vocab"><span class="es">la televisión</span><span class="is">sjónvarp</span></div>
+      <div class="vocab"><span class="es">el ordenador</span><span class="is">tölva</span></div>
+      <div class="vocab"><span class="es">el escritorio</span><span class="is">skrifborð</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Lýsingarorð fyrir hús</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">grande</span><span class="is">stórt</span></div>
+      <div class="vocab"><span class="es">pequeño/a</span><span class="is">lítið</span></div>
+      <div class="vocab"><span class="es">moderno/a</span><span class="is">nútímalegt</span></div>
+      <div class="vocab"><span class="es">antiguo/a</span><span class="is">gamaldags</span></div>
+      <div class="vocab"><span class="es">amplio/a</span><span class="is">rúmgott</span></div>
+      <div class="vocab"><span class="es">estrecho/a</span><span class="is">þröngt</span></div>
+      <div class="vocab"><span class="es">luminoso/a</span><span class="is">bjart</span></div>
+      <div class="vocab"><span class="es">oscuro/a</span><span class="is">dimm / dökkt</span></div>
+      <div class="vocab"><span class="es">cómodo/a</span><span class="is">þægilegt</span></div>
+      <div class="vocab"><span class="es">incómodo/a</span><span class="is">óþægilegt</span></div>
+      <div class="vocab"><span class="es">lujoso/a</span><span class="is">lúxus</span></div>
+      <div class="vocab"><span class="es">sencillo/a</span><span class="is">einfalt / hógvært</span></div>
+      <div class="vocab"><span class="es">hermoso/a</span><span class="is">fallegt</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Staðsetningarorð</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">a la izquierda (de)</span><span class="is">til vinstri (við)</span></div>
+      <div class="vocab"><span class="es">a la derecha (de)</span><span class="is">til hægri (við)</span></div>
+      <div class="vocab"><span class="es">al lado de</span><span class="is">við hliðina á</span></div>
+      <div class="vocab"><span class="es">delante de</span><span class="is">fyrir framan</span></div>
+      <div class="vocab"><span class="es">detrás de</span><span class="is">fyrir aftan</span></div>
+      <div class="vocab"><span class="es">enfrente de</span><span class="is">á móti</span></div>
+      <div class="vocab"><span class="es">encima de</span><span class="is">ofan á</span></div>
+      <div class="vocab"><span class="es">debajo de</span><span class="is">undir</span></div>
+      <div class="vocab"><span class="es">entre</span><span class="is">á milli</span></div>
+      <div class="vocab"><span class="es">cerca de</span><span class="is">nálægt</span></div>
+      <div class="vocab"><span class="es">lejos de</span><span class="is">langt frá</span></div>
+      <div class="vocab"><span class="es">al fondo de</span><span class="is">aftast í</span></div>
+      <div class="vocab"><span class="es">en</span><span class="is">í / á</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>SER, ESTAR, TENER og HAY – mikilvæg málfræði!</h3>
+    <table>
+      <tr><th>Sögn</th><th>Notkun</th><th>Dæmi</th></tr>
+      <tr><td><b>SER</b></td><td>Lýsa <b>hvernig</b> eitthvað er (eiginleikar, sjálfsmynd)</td><td>La casa <b>es</b> grande y bonita.</td></tr>
+      <tr><td><b>ESTAR</b></td><td>Segja <b>hvar</b> eitthvað er (staðsetning) eða ástand</td><td>El sofá <b>está</b> al lado de la ventana.</td></tr>
+      <tr><td><b>TENER</b></td><td>Segja að einhver/eitthvað <b>á / hefur</b> eitthvað</td><td>Mi casa <b>tiene</b> tres habitaciones.</td></tr>
+      <tr><td><b>HAY</b></td><td>Segja að <b>það sé / séu</b> eitthvað til (ekkert greini)</td><td>En el salón <b>hay</b> un sofá y dos sillas.</td></tr>
+    </table>
+    <div class="warn"><b>Athugaðu:</b> með <b>hay</b> notum við <i>un / una / dos / tres / muchos / unos</i> – aldrei <i>el / la / los / las</i>. Með <b>está/están</b> notum við ákveðinn greini (el sofá, la mesa).</div>
+    <div class="ex">
+      Mi casa <b>es</b> grande y moderna. <b>Tiene</b> tres dormitorios y dos baños. En el salón <b>hay</b> un sofá grande. El sofá <b>está</b> delante de la ventana.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Flashcards – húsið</h3>
+    <div class="flashbox" data-deck="hus"></div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – húsið</h3>
+    <div class="quiz" id="quiz-hus"></div>
+    <button class="btn" data-quiz="hus">Athuga svör</button>
+    <div class="results" id="result-hus"></div>
+  </div>
+</section>
+
+<section id="fritimi" class="chapter">
+  <h2>Frítíminn – El tiempo libre</h2>
+  <div class="topic-intro">Þú þarft að skilja og geta notað orðasambönd um frítíma og tómstundir.</div>
+
+  <div class="card">
+    <h3>Frítímaathafnir</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">ir al cine</span><span class="is">fara í bíó</span></div>
+      <div class="vocab"><span class="es">ir de compras</span><span class="is">fara í verslunarferð</span></div>
+      <div class="vocab"><span class="es">ir al gimnasio</span><span class="is">fara í ræktina</span></div>
+      <div class="vocab"><span class="es">ir de copas</span><span class="is">fara út að drekka</span></div>
+      <div class="vocab"><span class="es">salir de marcha</span><span class="is">djamma</span></div>
+      <div class="vocab"><span class="es">salir con amigos</span><span class="is">fara út með vinum</span></div>
+      <div class="vocab"><span class="es">estar con amigos</span><span class="is">vera með vinum</span></div>
+      <div class="vocab"><span class="es">cenar fuera</span><span class="is">borða úti</span></div>
+      <div class="vocab"><span class="es">hacer los deberes</span><span class="is">læra heima</span></div>
+      <div class="vocab"><span class="es">jugar videojuegos</span><span class="is">spila tölvuleiki</span></div>
+      <div class="vocab"><span class="es">jugar a juegos de mesa</span><span class="is">spila borðspil</span></div>
+      <div class="vocab"><span class="es">leer</span><span class="is">lesa</span></div>
+      <div class="vocab"><span class="es">cocinar</span><span class="is">elda</span></div>
+      <div class="vocab"><span class="es">limpiar</span><span class="is">þrífa</span></div>
+      <div class="vocab"><span class="es">mirar la televisión</span><span class="is">horfa á sjónvarp</span></div>
+      <div class="vocab"><span class="es">escuchar música</span><span class="is">hlusta á tónlist</span></div>
+      <div class="vocab"><span class="es">bailar</span><span class="is">dansa</span></div>
+      <div class="vocab"><span class="es">cantar</span><span class="is">syngja</span></div>
+      <div class="vocab"><span class="es">nadar</span><span class="is">synda</span></div>
+      <div class="vocab"><span class="es">esquiar</span><span class="is">fara á skíði</span></div>
+      <div class="vocab"><span class="es">pasear</span><span class="is">labba / ganga</span></div>
+      <div class="vocab"><span class="es">viajar</span><span class="is">ferðast</span></div>
+      <div class="vocab"><span class="es">no hacer nada</span><span class="is">gera ekki neitt</span></div>
+      <div class="vocab"><span class="es">descansar</span><span class="is">hvíla sig</span></div>
+      <div class="vocab"><span class="es">hacer deporte</span><span class="is">stunda íþróttir</span></div>
+      <div class="vocab"><span class="es">jugar al fútbol</span><span class="is">spila fótbolta</span></div>
+      <div class="vocab"><span class="es">tocar la guitarra</span><span class="is">spila á gítar</span></div>
+      <div class="vocab"><span class="es">ver una película</span><span class="is">horfa á bíómynd</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Spurningar til þess að spyrja um frítíma</h3>
+    <ul>
+      <li>¿Qué te gusta hacer en tu tiempo libre?</li>
+      <li>¿Qué haces los fines de semana?</li>
+      <li>¿Qué haces después de la escuela?</li>
+      <li>¿Te gusta salir con amigos?</li>
+      <li>¿Qué haces los sábados?</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – frítíminn</h3>
+    <div class="quiz" id="quiz-fritimi"></div>
+    <button class="btn" data-quiz="fritimi">Athuga svör</button>
+    <div class="results" id="result-fritimi"></div>
+  </div>
+</section>
+
+<section id="gustar" class="chapter">
+  <h2>Gustar &amp; ópersónulegar sagnir</h2>
+  <div class="topic-intro">Þú þarft að kunna að beygja <b>gustar</b> rétt eftir því sem fólki líkar (eintala/fleirtala/sögn) og að nota systur-sagnir: <i>encantar, interesar, molestar, flipar</i>.</div>
+
+  <div class="card">
+    <h3>Mynstur með GUSTAR</h3>
+    <p>Á spænsku er sagt bókstaflega «það líkar mér». Persónuna sem líkar er nefnt með fornafninu <b>me/te/le/nos/os/les</b>, og sögnin samrýmist viðfanginu (eintala eða fleirtala).</p>
+    <table>
+      <tr><th>Persóna</th><th>Eintala / nafnháttur</th><th>Fleirtala</th></tr>
+      <tr><td>(A mí) <b>me</b></td><td>gusta</td><td>gustan</td></tr>
+      <tr><td>(A ti) <b>te</b></td><td>gusta</td><td>gustan</td></tr>
+      <tr><td>(A él/ella) <b>le</b></td><td>gusta</td><td>gustan</td></tr>
+      <tr><td>(A nosotros) <b>nos</b></td><td>gusta</td><td>gustan</td></tr>
+      <tr><td>(A vosotros) <b>os</b></td><td>gusta</td><td>gustan</td></tr>
+      <tr><td>(A ellos/ellas) <b>les</b></td><td>gusta</td><td>gustan</td></tr>
+    </table>
+    <div class="ex">
+      <b>Me gusta</b> el sol. (sólin = eintala)<br>
+      <b>Me gustan</b> los perros. (hundar = fleirtala)<br>
+      <b>Me gusta</b> bailar y leer. (eftir nafnháttum: alltaf <b>gusta</b>)
+    </div>
+    <div class="tip">Til þess að leggja áherslu eða útskýra hver: <i>A mí me gusta…</i>, <i>A Paloma le gusta…</i>, <i>A mis amigos les gusta…</i>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Aðrar sagnir með sama mynstur</h3>
+    <table>
+      <tr><th>Sögn</th><th>Þýðing</th><th>Dæmi</th></tr>
+      <tr><td><b>encantar</b></td><td>elska / finnst frábært</td><td>Me <b>encanta</b> el chocolate.</td></tr>
+      <tr><td><b>interesar</b></td><td>hafa áhuga á</td><td>Me <b>interesan</b> los museos.</td></tr>
+      <tr><td><b>molestar</b></td><td>fer í taugarnar á</td><td>Me <b>molesta</b> el ruido.</td></tr>
+      <tr><td><b>flipar</b></td><td>fíla mjög / dá að</td><td>Me <b>flipan</b> los videojuegos.</td></tr>
+      <tr><td><b>doler</b> (o→ue)</td><td>vera vondur / vera með verki</td><td>Me <b>duele</b> la cabeza.</td></tr>
+    </table>
+    <div class="warn">Spurning: <b>¿Te gusta…?</b> Svar: <b>Sí, me gusta</b> / <b>No, no me gusta</b>. <i>Ekki: «yo gusta…»</i></div>
+  </div>
+
+  <div class="card">
+    <h3>Magn / styrkleiki</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">me gusta mucho</span><span class="is">mér líkar mjög</span></div>
+      <div class="vocab"><span class="es">me gusta bastante</span><span class="is">mér líkar nokkuð vel</span></div>
+      <div class="vocab"><span class="es">no me gusta nada</span><span class="is">mér líkar alls ekki</span></div>
+      <div class="vocab"><span class="es">también</span><span class="is">líka (samþykki)</span></div>
+      <div class="vocab"><span class="es">tampoco</span><span class="is">ekki heldur</span></div>
+      <div class="vocab"><span class="es">a mí sí / a mí no</span><span class="is">mér jú / mér ekki</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – gustar</h3>
+    <div class="quiz" id="quiz-gustar"></div>
+    <button class="btn" data-quiz="gustar">Athuga svör</button>
+    <div class="results" id="result-gustar"></div>
+  </div>
+</section>
+
+<section id="matvoru" class="chapter">
+  <h2>Í matvörubúðinni</h2>
+  <div class="topic-intro">Þú þarft að þekkja matvörur, vita hvað sérverslanirnar heita (pescadería, carnicería…) og kunna pakkningar/mælieiningar.</div>
+
+  <div class="card">
+    <h3>Búðir (las tiendas)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el supermercado</span><span class="is">stórmarkaður</span></div>
+      <div class="vocab"><span class="es">el mercado</span><span class="is">markaður</span></div>
+      <div class="vocab"><span class="es">la pescadería</span><span class="is">fiskbúð</span></div>
+      <div class="vocab"><span class="es">la carnicería</span><span class="is">kjötbúð</span></div>
+      <div class="vocab"><span class="es">la frutería</span><span class="is">ávaxtabúð</span></div>
+      <div class="vocab"><span class="es">la verdulería</span><span class="is">grænmetisverslun</span></div>
+      <div class="vocab"><span class="es">la panadería</span><span class="is">bakarí</span></div>
+      <div class="vocab"><span class="es">la pastelería</span><span class="is">kökubúð</span></div>
+      <div class="vocab"><span class="es">la heladería</span><span class="is">ísbúð</span></div>
+      <div class="vocab"><span class="es">la lechería</span><span class="is">mjólkurbúð</span></div>
+      <div class="vocab"><span class="es">la charcutería</span><span class="is">pylsubúð / sælkerabúð</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Matvörur</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">la manzana</span><span class="is">epli</span></div>
+      <div class="vocab"><span class="es">la pera</span><span class="is">pera</span></div>
+      <div class="vocab"><span class="es">el plátano</span><span class="is">banani</span></div>
+      <div class="vocab"><span class="es">la fresa</span><span class="is">jarðarber</span></div>
+      <div class="vocab"><span class="es">la naranja</span><span class="is">appelsína</span></div>
+      <div class="vocab"><span class="es">el limón</span><span class="is">sítróna</span></div>
+      <div class="vocab"><span class="es">la sandía</span><span class="is">vatnsmelóna</span></div>
+      <div class="vocab"><span class="es">la uva</span><span class="is">vínber</span></div>
+      <div class="vocab"><span class="es">el tomate</span><span class="is">tómatur</span></div>
+      <div class="vocab"><span class="es">la patata</span><span class="is">kartafla</span></div>
+      <div class="vocab"><span class="es">la cebolla</span><span class="is">laukur</span></div>
+      <div class="vocab"><span class="es">la zanahoria</span><span class="is">gulrót</span></div>
+      <div class="vocab"><span class="es">el pimiento</span><span class="is">papríka</span></div>
+      <div class="vocab"><span class="es">la lechuga</span><span class="is">salat</span></div>
+      <div class="vocab"><span class="es">el ajo</span><span class="is">hvítlaukur</span></div>
+      <div class="vocab"><span class="es">el brócoli</span><span class="is">brokkólí</span></div>
+      <div class="vocab"><span class="es">el champiñón</span><span class="is">sveppur</span></div>
+      <div class="vocab"><span class="es">la galleta</span><span class="is">kex</span></div>
+      <div class="vocab"><span class="es">la magdalena</span><span class="is">múffa</span></div>
+      <div class="vocab"><span class="es">la mantequilla</span><span class="is">smjör</span></div>
+      <div class="vocab"><span class="es">el tocino</span><span class="is">beikon</span></div>
+      <div class="vocab"><span class="es">el pollo</span><span class="is">kjúklingur</span></div>
+      <div class="vocab"><span class="es">la carne</span><span class="is">kjöt</span></div>
+      <div class="vocab"><span class="es">el pescado</span><span class="is">fiskur</span></div>
+      <div class="vocab"><span class="es">los huevos</span><span class="is">egg</span></div>
+      <div class="vocab"><span class="es">la leche</span><span class="is">mjólk</span></div>
+      <div class="vocab"><span class="es">el queso</span><span class="is">ostur</span></div>
+      <div class="vocab"><span class="es">el pan</span><span class="is">brauð</span></div>
+      <div class="vocab"><span class="es">los cereales</span><span class="is">morgunkorn</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pakkningar og mælieiningar</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">un paquete de…</span><span class="is">pakki af…</span></div>
+      <div class="vocab"><span class="es">una bolsa de…</span><span class="is">poki af…</span></div>
+      <div class="vocab"><span class="es">una botella de…</span><span class="is">flaska af…</span></div>
+      <div class="vocab"><span class="es">una lata de…</span><span class="is">dós af…</span></div>
+      <div class="vocab"><span class="es">un bote de…</span><span class="is">krukka af…</span></div>
+      <div class="vocab"><span class="es">un litro de…</span><span class="is">lítri af…</span></div>
+      <div class="vocab"><span class="es">medio litro de…</span><span class="is">hálfur lítri af…</span></div>
+      <div class="vocab"><span class="es">un kilo de…</span><span class="is">kíló af…</span></div>
+      <div class="vocab"><span class="es">medio kilo de…</span><span class="is">hálfkíló af…</span></div>
+      <div class="vocab"><span class="es">250 gramos de…</span><span class="is">250 grömm af…</span></div>
+      <div class="vocab"><span class="es">una docena de…</span><span class="is">tylft af… (12)</span></div>
+    </div>
+    <div class="ex">Quiero <b>un kilo de</b> manzanas, <b>una bolsa de</b> patatas y <b>un litro de</b> leche, por favor.</div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – matvörubúðin</h3>
+    <div class="quiz" id="quiz-matvoru"></div>
+    <button class="btn" data-quiz="matvoru">Athuga svör</button>
+    <div class="results" id="result-matvoru"></div>
+  </div>
+</section>
+
+<section id="veitinga" class="chapter">
+  <h2>Á veitingastað – En el restaurante</h2>
+  <div class="topic-intro">Þú átt að geta skilið samtal á veitingastað, kunna orðaforðann fyrir mat og drykki, þekkja tapas og pantað þér mat.</div>
+
+  <div class="card">
+    <h3>Almenn orð</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el restaurante</span><span class="is">veitingastaður</span></div>
+      <div class="vocab"><span class="es">el bar</span><span class="is">bar</span></div>
+      <div class="vocab"><span class="es">la mesa</span><span class="is">borð</span></div>
+      <div class="vocab"><span class="es">el camarero / la camarera</span><span class="is">þjónn / þjónustustúlka</span></div>
+      <div class="vocab"><span class="es">el menú / la carta</span><span class="is">matseðill</span></div>
+      <div class="vocab"><span class="es">el menú del día</span><span class="is">matseðill dagsins</span></div>
+      <div class="vocab"><span class="es">los primeros / de primero</span><span class="is">forréttur</span></div>
+      <div class="vocab"><span class="es">los segundos / de segundo</span><span class="is">aðalréttur</span></div>
+      <div class="vocab"><span class="es">el postre</span><span class="is">eftirréttur</span></div>
+      <div class="vocab"><span class="es">las bebidas</span><span class="is">drykkir</span></div>
+      <div class="vocab"><span class="es">la cuenta</span><span class="is">reikningurinn</span></div>
+      <div class="vocab"><span class="es">la propina</span><span class="is">þjórfé</span></div>
+      <div class="vocab"><span class="es">los servicios</span><span class="is">salernið</span></div>
+      <div class="vocab"><span class="es">en efectivo</span><span class="is">með reiðufé</span></div>
+      <div class="vocab"><span class="es">con tarjeta</span><span class="is">með korti</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Drykkir</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">el agua (con gas / sin gas)</span><span class="is">vatn (sódavatn / kyrrt vatn)</span></div>
+      <div class="vocab"><span class="es">una botella de agua</span><span class="is">vatnsflaska</span></div>
+      <div class="vocab"><span class="es">el zumo</span><span class="is">safi</span></div>
+      <div class="vocab"><span class="es">el café (solo / con leche)</span><span class="is">kaffi (svart / með mjólk)</span></div>
+      <div class="vocab"><span class="es">el té</span><span class="is">te</span></div>
+      <div class="vocab"><span class="es">la cerveza / una caña</span><span class="is">bjór / lítill bjór</span></div>
+      <div class="vocab"><span class="es">el vino tinto / blanco / rosado</span><span class="is">rauðvín / hvítvín / rósavín</span></div>
+      <div class="vocab"><span class="es">una jarra de sangría</span><span class="is">sangríu-kanna</span></div>
+      <div class="vocab"><span class="es">un refresco</span><span class="is">gosdrykkur</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tapas (¡a tapear!)</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">tortilla de patatas</span><span class="is">spænsk kartöfluomeletta</span></div>
+      <div class="vocab"><span class="es">croquetas</span><span class="is">krókettur</span></div>
+      <div class="vocab"><span class="es">patatas bravas</span><span class="is">sterkar kartöflur</span></div>
+      <div class="vocab"><span class="es">gambas al ajillo</span><span class="is">rækjur í hvítlauk</span></div>
+      <div class="vocab"><span class="es">calamares a la romana</span><span class="is">djúpsteiktir smokkfiskhringir</span></div>
+      <div class="vocab"><span class="es">boquerones fritos</span><span class="is">djúpsteiktar ansjósur</span></div>
+      <div class="vocab"><span class="es">jamón ibérico</span><span class="is">íberísk skinka</span></div>
+      <div class="vocab"><span class="es">pimientos de padrón</span><span class="is">græn padrón-paprika</span></div>
+      <div class="vocab"><span class="es">aceitunas</span><span class="is">ólívur</span></div>
+      <div class="vocab"><span class="es">queso manchego</span><span class="is">manchego-ostur</span></div>
+      <div class="vocab"><span class="es">paella</span><span class="is">paella (hrísgrjónaréttur)</span></div>
+      <div class="vocab"><span class="es">pulpo a la gallega</span><span class="is">galisískur kolkrabbi</span></div>
+      <div class="vocab"><span class="es">mejillones</span><span class="is">krækling</span></div>
+      <div class="vocab"><span class="es">montaditos</span><span class="is">litlar samlokur</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Réttir á matseðlinum</h3>
+    <table>
+      <tr><th>Primeros (forréttir)</th><td>ensalada mixta, gazpacho, sopa de tomate, sopa de pollo, paella</td></tr>
+      <tr><th>Segundos (aðalréttir)</th><td>solomillo de cerdo (svínalund), bacalao (þorskur), pollo con arroz, bistec con patatas</td></tr>
+      <tr><th>Postres (eftirréttir)</th><td>torta / tarta de chocolate, helado (de fresa, de chocolate, de vainilla), flan, fruta del tiempo, macedonia de frutas</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Frasar á veitingastaðnum</h3>
+    <div class="grid">
+      <div class="vocab"><span class="es">¿Qué van a tomar?</span><span class="is">Hvað ætla þið að fá?</span></div>
+      <div class="vocab"><span class="es">Para mí…</span><span class="is">Fyrir mig…</span></div>
+      <div class="vocab"><span class="es">De primero, quiero…</span><span class="is">Sem forrétt vil ég…</span></div>
+      <div class="vocab"><span class="es">De segundo, quiero…</span><span class="is">Sem aðalrétt vil ég…</span></div>
+      <div class="vocab"><span class="es">De postre, quiero…</span><span class="is">Sem eftirrétt vil ég…</span></div>
+      <div class="vocab"><span class="es">Para beber…</span><span class="is">Til þess að drekka…</span></div>
+      <div class="vocab"><span class="es">¿Me trae…?</span><span class="is">Færðu mér…?</span></div>
+      <div class="vocab"><span class="es">¿Algo más?</span><span class="is">Eitthvað fleira?</span></div>
+      <div class="vocab"><span class="es">Nada más, gracias.</span><span class="is">Ekkert fleira, takk.</span></div>
+      <div class="vocab"><span class="es">La cuenta, por favor.</span><span class="is">Reikninginn, takk.</span></div>
+      <div class="vocab"><span class="es">¿Cómo van a pagar?</span><span class="is">Hvernig ætlið þið að borga?</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Æfing – veitingastaðurinn</h3>
+    <div class="quiz" id="quiz-veitinga"></div>
+    <button class="btn" data-quiz="veitinga">Athuga svör</button>
+    <div class="results" id="result-veitinga"></div>
+  </div>
+</section>
+
+<section id="lokaprof" class="chapter">
+  <h2>Lokaæfing – blandað próf</h2>
+  <div class="topic-intro">Hér er blandað próf úr öllum köflum. Reyndu að gera það án hjálpar – svo athugarðu hvað þú þarft að æfa betur.</div>
+  <div class="card">
+    <div class="quiz" id="quiz-lokaprof"></div>
+    <button class="btn green" data-quiz="lokaprof">Athuga lokapróf</button>
+    <div class="results" id="result-lokaprof"></div>
+  </div>
+  <div class="card">
+    <h3>🍀 Sjö lykilráð fyrir prófið</h3>
+    <ol>
+      <li>Mundu: <b>es la una</b> en <b>son las</b> tvö, þrjú… og <b>a la / a las</b>.</li>
+      <li>Beint andlag: <b>lo / la / los / las</b> kemur fyrir framan beygða sögn.</li>
+      <li>Afturbeygðar sagnir: <b>me, te, se, nos, os, se</b>.</li>
+      <li>Gustar: ein <b>gusta</b> + nafnháttur eða eintala. <b>Gustan</b> með fleirtölu.</li>
+      <li>Hay = það er/eru til; <b>está/están</b> = HVAR það er.</li>
+      <li>Litir og lýsingarorð: passið kyn og tölu (la falda <b>roja</b>, los zapatos <b>negros</b>).</li>
+      <li>Munaðu: <i>el / la / los / las</i> með <b>está/están, ser, tener</b> en EKKI með <b>hay</b>.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  ¡Buena suerte en el examen, Julián! 🇪🇸<br>
+  Smíðað sérstaklega fyrir lokaprófið þitt í spænsku B.
+</footer>
+
+<script>
+const nav = document.getElementById('topnav');
+nav.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const target = e.target.dataset.target;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b === e.target));
+  document.querySelectorAll('section.chapter').forEach(s => s.classList.toggle('active', s.id === target));
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+const decks = {
+  fot: [
+    ['la falda','pils'],['el vestido','kjóll'],['los pantalones','buxur'],
+    ['los vaqueros','gallabuxur'],['la camisa','skyrta'],['la blusa','blússa'],
+    ['la sudadera con capucha','hettupeysa'],['los zapatos','skór'],
+    ['las botas','stígvél'],['el sombrero','hattur'],['el bolso','taska'],
+    ['los pendientes','eyrnalokkar'],['el collar','hálsmen'],
+    ['rojo / roja','rauður'],['azul','blár'],['verde','grænn'],
+    ['amarillo','gulur'],['blanco','hvítur'],['negro','svartur'],
+    ['marrón','brúnn'],['caro','dýrt'],['barato','ódýrt'],
+    ['estrecho','þröngt'],['ancho','víðir']
+  ],
+  sagnir: [
+    ['levantarse','að fara á fætur'],['ducharse','að fara í sturtu'],
+    ['vestirse','að klæða sig'],['cepillarse los dientes','að bursta tennur'],
+    ['acostarse','að fara að sofa'],['despertarse','að vakna'],
+    ['empezar','að byrja'],['terminar','að klára'],
+    ['volver','að snúa aftur'],['jugar','að leika / spila'],
+    ['hacer','að gera'],['ir','að fara'],['tener','að eiga / hafa'],
+    ['ser','að vera (eiginleiki)'],['estar','að vera (staðsetning)'],
+    ['ver','að sjá'],['salir','að fara út'],['venir','að koma'],
+    ['decir','að segja'],['saber','að vita / kunna'],
+    ['conocer','að þekkja'],['poner','að setja'],['poder','að geta'],
+    ['querer','að vilja'],['dormir','að sofa']
+  ],
+  hus: [
+    ['el salón','stofa'],['la cocina','eldhús'],['el dormitorio','svefnherbergi'],
+    ['el cuarto de baño','baðherbergi'],['el comedor','borðstofa'],
+    ['el ático','háaloft'],['el sótano','kjallari'],['la escalera','stigi'],
+    ['la terraza','verönd'],['el balcón','svalir'],['el jardín','garður'],
+    ['el sofá','sófi'],['el sillón','hægindastóll'],['la cama','rúm'],
+    ['el armario','skápur'],['la estantería','bókahilla'],
+    ['la lámpara','lampi'],['la ventana','gluggi'],['la puerta','hurð'],
+    ['a la izquierda de','til vinstri við'],['a la derecha de','til hægri við'],
+    ['al lado de','við hliðina á'],['delante de','fyrir framan'],
+    ['detrás de','fyrir aftan'],['encima de','ofan á'],['debajo de','undir'],
+    ['entre','á milli'],['cerca de','nálægt'],['lejos de','langt frá']
+  ]
+};
+
+function buildFlashcards(){
+  document.querySelectorAll('.flashbox').forEach(box => {
+    const deck = decks[box.dataset.deck];
+    if (!deck) return;
+    let i = 0;
+    let order = deck.map((_,k)=>k);
+    const shuffle = () => { for(let j=order.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[order[j],order[r]]=[order[r],order[j]]}};
+    shuffle();
+    const card = document.createElement('div');
+    card.className='flashcard';
+    card.innerHTML='<div class="flashinner"><div class="flashfront"></div><div class="flashback"></div></div>';
+    const front = card.querySelector('.flashfront');
+    const back = card.querySelector('.flashback');
+    const ctrl = document.createElement('div');
+    ctrl.className='flashctrl';
+    ctrl.innerHTML='<button class="prev">← Fyrra</button><button class="flip">Snúa</button><button class="next">Næsta →</button><button class="shuffle">Stokka</button><span class="progress"></span>';
+    const prog = ctrl.querySelector('.progress');
+    function render(){
+      const [es,is] = deck[order[i]];
+      front.textContent = es;
+      back.textContent = is;
+      card.classList.remove('flipped');
+      prog.textContent = (i+1) + ' / ' + order.length;
+    }
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    ctrl.querySelector('.flip').addEventListener('click', e => {e.stopPropagation();card.classList.toggle('flipped')});
+    ctrl.querySelector('.next').addEventListener('click', () => {i=(i+1)%order.length;render()});
+    ctrl.querySelector('.prev').addEventListener('click', () => {i=(i-1+order.length)%order.length;render()});
+    ctrl.querySelector('.shuffle').addEventListener('click', () => {shuffle();i=0;render()});
+    box.appendChild(card);
+    box.appendChild(ctrl);
+    render();
+  });
+}
+buildFlashcards();
+
+const quizzes = {
+  upprifjun: [
+    {q:'«Ég er 16 ára» – á spænsku?', t:['Soy 16 años','Estoy 16 años','Tengo 16 años','Hago 16 años'], a:2, fb:'Aldur er sagður með TENER.'},
+    {q:'Hvað þýðir «Vivo en Reikiavik»?', t:['Ég bý í Reykjavík','Ég vinn í Reykjavík','Ég kem frá Reykjavík','Ég fer til Reykjavíkur'], a:0},
+    {q:'Veldu rétta beygingu af SER fyrir «nosotros»:', t:['son','sois','somos','estamos'], a:2},
+    {q:'«¿De dónde eres?» þýðir:', t:['Hvað ertu gamall?','Hvar býrðu?','Hvaðan ertu?','Hvað heitirðu?'], a:2},
+    {q:'Skrifaðu á spænsku: «Ég heiti Julián.»', input:true, a:['me llamo julian','me llamo julián'], fb:'Me llamo Julián.'},
+    {q:'Hvað er «cuarenta y cinco» á tölum?', t:['25','35','45','55'], a:2},
+    {q:'Hvert af þessum er rétt: «___ una hermana.»', t:['Soy','Tengo','Estoy','Es'], a:1, fb:'Tengo una hermana = Ég á systur.'}
+  ],
+  fot: [
+    {q:'«El vestido» þýðir:', t:['pils','kjóll','blússa','jakki'], a:1},
+    {q:'«Stígvél» á spænsku er:', t:['las botas','los zapatos','las zapatillas','las sandalias'], a:0},
+    {q:'Veldu rétta liti fyrir «la camisa ___» (rauð skyrta):', t:['rojo','rojos','roja','rojas'], a:2, fb:'Camisa er kvenkynsorð → roja.'},
+    {q:'«Los pantalones ___» (svartar buxur):', t:['negro','negra','negros','negras'], a:2},
+    {q:'Hvaða fornafn passar: «¿Compras la falda? – Sí, ___ compro.»', t:['lo','la','los','las'], a:1, fb:'Falda = kvk eintala → la.'},
+    {q:'«¿Cuánto cuestan los zapatos?» – hvað þýðir þetta?', t:['Hvaða lit eru skórnir?','Hvar eru skórnir?','Hvað kosta skórnir?','Hvaða stærð?'], a:2},
+    {q:'«Það fer þér mjög vel» á spænsku:', t:['Te queda muy bien','Te gusta mucho','Está muy bien','Es muy bien'], a:0},
+    {q:'Hvaða orð er KVENKYN fleirtala?', t:['los pendientes','las gafas','el bolso','el collar'], a:1},
+    {q:'Skrifaðu á spænsku: «græn peysa (sudadera)»', input:true, a:['una sudadera verde','la sudadera verde','sudadera verde'], fb:'Verde breytist ekki í kk/kvk.'}
+  ],
+  klukkan: [
+    {q:'«Klukkan er eitt» á spænsku:', t:['Son las una','Es la una','Son la una','Es las una'], a:1},
+    {q:'«Klukkan er hálf níu» (8:30) er:', t:['Son las nueve y media','Son las ocho y media','Son las ocho y treinta','Son las ocho menos media'], a:1, fb:'Hálf níu = 8:30 → son las ocho y media.'},
+    {q:'«A las tres y cuarto» þýðir:', t:['Klukkan kortér í þrjú','Klukkan þrjú','Klukkan kortér yfir þrjú','Klukkan hálf þrjú'], a:2},
+    {q:'«Klukkan kortér í sex» (5:45):', t:['Son las seis menos cuarto','Son las cinco y cuarto','Son las cinco y cuarenta y cinco','Son las seis y cuarto'], a:0},
+    {q:'Veldu rétt: «¿___ qué hora empieza la película?»', t:['En','De','A','Por'], a:2},
+    {q:'«10:00 að morgni» á spænsku:', t:['Las diez de la tarde','Las diez de la mañana','Las diez de la noche','Mediodía'], a:1},
+    {q:'Skrifaðu: «Klukkan er sjö á sléttu.»', input:true, a:['son las siete en punto','son las siete'], fb:'Son las siete en punto.'}
+  ],
+  daglegt: [
+    {q:'«Yo me ___ a las siete» (ég vakna):', t:['levanta','levanto','levantas','levantamos'], a:1},
+    {q:'Hvaða sögn er afturbeygð?', t:['comer','correr','ducharse','beber'], a:2},
+    {q:'Beygðu rétt: «Tú te ___» (klæðir þig, vestirse):', t:['vestes','vistes','vestirse','viste'], a:1, fb:'Vestirse hefur e→i breytingu: te vistes.'},
+    {q:'«Yo ___ los deberes» (ég geri heimavinnu):', t:['hago','haces','hace','hacemos'], a:0},
+    {q:'Hvaða sögn er ÓREGLULEG?', t:['terminar','desayunar','tomar','ir'], a:3},
+    {q:'Veldu rétta beygingu: «Nosotros ___ a la escuela» (við förum):', t:['vais','vamos','vais','van'], a:1},
+    {q:'«Ella ___» (hún spilar – jugar):', t:['juga','jugá','juega','jugue'], a:2, fb:'Jugar: u→ue → juega.'},
+    {q:'Hvert er rétt mynstur fyrir «yo»: tener?', t:['teno','tengo','teno','tieno'], a:1},
+    {q:'Skrifaðu: «Ég fer í sturtu klukkan átta.»', input:true, a:['me ducho a las ocho','me ducho a las 8'], fb:'Me ducho a las ocho.'}
+  ],
+  matur: [
+    {q:'«El desayuno» er:', t:['hádegismatur','morgunmatur','kvöldmatur','snarl'], a:1},
+    {q:'Hvað er «la cena»?', t:['morgunmatur','hádegismatur','kvöldmatur','snarl'], a:2},
+    {q:'«Pollo con arroz» er:', t:['fiskur með kartöflum','kjúklingur með hrísgrjónum','steik með sósu','kjúklingur með salati'], a:1},
+    {q:'Hvaða sögn fylgir með «el almuerzo»?', t:['desayunar','almorzar','cenar','merendar'], a:1},
+    {q:'«Solomillo de ternera» er:', t:['svínalund','lambakótiletta','nautalund','kjúklingabringa'], a:2},
+    {q:'Hvaða er DRYKKUR?', t:['el flan','el agua con gas','el helado','la tarta'], a:1}
+  ],
+  hus: [
+    {q:'«El dormitorio» er:', t:['eldhús','svefnherbergi','baðherbergi','stofa'], a:1},
+    {q:'«Fyrir framan gluggann» – veldu rétt orðasamband:', t:['encima de la ventana','delante de la ventana','detrás de la ventana','al lado de la ventana'], a:1},
+    {q:'«___ una mesa en el salón» (það er borð í stofunni):', t:['Es','Está','Hay','Tiene'], a:2, fb:'Með «un/una» → HAY.'},
+    {q:'«La lámpara ___ encima de la mesa» (lampinn er á borðinu):', t:['es','está','hay','tiene'], a:1, fb:'Staðsetning → ESTÁ.'},
+    {q:'«Mi casa ___ tres habitaciones» (húsið mitt er með þrjú herbergi):', t:['es','está','hay','tiene'], a:3, fb:'Eign → TIENE.'},
+    {q:'«La casa ___ grande y moderna» (eiginleiki):', t:['es','está','hay','tiene'], a:0},
+    {q:'«Til hægri við sófann» á spænsku:', t:['delante del sofá','a la izquierda del sofá','a la derecha del sofá','encima del sofá'], a:2},
+    {q:'Hvert er ekki herbergi?', t:['la cocina','el comedor','la lámpara','el baño'], a:2},
+    {q:'Skrifaðu: «Klukkan er á borðinu.» (Notaðu encima)', input:true, a:['el reloj está encima de la mesa','la hora está encima de la mesa'], fb:'El reloj está encima de la mesa.'}
+  ],
+  fritimi: [
+    {q:'«Ir de copas» þýðir:', t:['fara í bíó','fara út að drekka','fara í verslunarferð','fara í ræktina'], a:1},
+    {q:'Hvað er «hacer los deberes»?', t:['fara út','læra heima','horfa á sjónvarp','ferðast'], a:1},
+    {q:'«Salir de marcha» er:', t:['fara úr','djamma','fara í gönguferð','synda'], a:1},
+    {q:'«Mirar la televisión» þýðir:', t:['hlusta á tónlist','horfa á sjónvarp','tala við vini','sofa'], a:1},
+    {q:'Hvaða orð passar EKKI í frítíma-flokkinn?', t:['nadar','viajar','desayunar','bailar'], a:2},
+    {q:'Skrifaðu á spænsku: «Mér finnst gaman að fara á skíði.»', input:true, a:['me gusta esquiar'], fb:'Me gusta esquiar.'}
+  ],
+  gustar: [
+    {q:'«Mér líkar súkkulaði» á spænsku:', t:['Yo gusto chocolate','Me gusta el chocolate','Me gustan el chocolate','A mí gusta chocolate'], a:1},
+    {q:'«___ los perros» (mér finnst hundar skemmtilegir):', t:['Me gusta','Me gustan','Yo gusta','Me gustar'], a:1, fb:'Hundar = fleirtala → gustan.'},
+    {q:'Veldu rétt: «A ella ___ encanta bailar.»', t:['me','te','le','les'], a:2},
+    {q:'«Mér líkar ekki neitt» á spænsku:', t:['No me gusta nada','Me gusta nada','No gusta','No me gustan nada'], a:0},
+    {q:'«Mér líka» (samþykki):', t:['A mí también','A mí tampoco','A mí no','A mí sí'], a:0, fb:'Líka eftir jákvæðri setningu = también.'},
+    {q:'«Mér líka EKKI heldur» (samþykki neitun):', t:['A mí también','A mí tampoco','A mí sí','Yo no'], a:1},
+    {q:'«Me ___ los videojuegos» (ég fíla tölvuleiki – flipar):', t:['flipa','flipan','flipo','fliparon'], a:1},
+    {q:'Skrifaðu: «Henni líkar að lesa» (ella).', input:true, a:['a ella le gusta leer','le gusta leer'], fb:'A ella le gusta leer.'}
+  ],
+  matvoru: [
+    {q:'«La pescadería» er:', t:['kjötbúð','fiskbúð','ávaxtabúð','bakarí'], a:1},
+    {q:'Hvar kaupir maður brauð?', t:['carnicería','panadería','pescadería','heladería'], a:1},
+    {q:'«Una bolsa de…» þýðir:', t:['kíló af…','flaska af…','poki af…','dós af…'], a:2},
+    {q:'Hvaða orð er ÁVÖXTUR?', t:['la zanahoria','la cebolla','la fresa','el ajo'], a:2},
+    {q:'«La carne» er:', t:['fiskur','kjöt','ostur','smjör'], a:1},
+    {q:'Skrifaðu: «Ég vil kíló af eplum.»', input:true, a:['quiero un kilo de manzanas','un kilo de manzanas'], fb:'Quiero un kilo de manzanas.'},
+    {q:'«250 gramos de jamón» þýðir:', t:['250 grömm af skinku','250 grömm af kjöti','250 grömm af osti','250 grömm af eplum'], a:0}
+  ],
+  veitinga: [
+    {q:'«La cuenta, por favor» þýðir:', t:['Matseðilinn, takk','Reikninginn, takk','Vatn, takk','Eitthvað fleira?'], a:1},
+    {q:'«De primero» þýðir:', t:['fyrst / sem forréttur','aðalrétt','eftirrétt','drykk'], a:0, fb:'De primero = sem forrétt.'},
+    {q:'Hvað er «patatas bravas»?', t:['djúpsteiktar ansjósur','sterkar kartöflur','spænsk omeletta','rækjur'], a:1},
+    {q:'«Una caña» er:', t:['vatnsglas','lítill bjór','kanna af víni','kaffibolli'], a:1},
+    {q:'Hver er EFTIRRÉTTUR?', t:['gazpacho','solomillo','flan','sopa'], a:2},
+    {q:'«¿Cómo van a pagar?» þýðir:', t:['Hvað ætlið þið að borða?','Hvernig ætlið þið að borga?','Hvað kostar þetta?','Viljið þið vatn?'], a:1},
+    {q:'«Tortilla de patatas» er:', t:['kartöfluomeletta','kartöflupizza','franskar','súpa'], a:0},
+    {q:'Skrifaðu: «Sem aðalrétt vil ég kjúkling með hrísgrjónum.»', input:true, a:['de segundo quiero pollo con arroz','de segundo, quiero pollo con arroz'], fb:'De segundo, quiero pollo con arroz.'}
+  ],
+  lokaprof: [
+    {q:'«Klukkan er hálf þrjú» (2:30):', t:['Son las dos y media','Son las tres menos media','Son las dos y treinta','Es la dos y media'], a:0},
+    {q:'«El sofá ___ delante de la ventana.»', t:['es','está','hay','tiene'], a:1},
+    {q:'«___ tres lámparas en el salón.»', t:['Son','Están','Hay','Tienen'], a:2},
+    {q:'«¿Compras los zapatos? Sí, ___ compro.»', t:['lo','la','los','las'], a:2},
+    {q:'«Yo me ___» (ég fer á fætur):', t:['levanta','levantas','levanto','levantamos'], a:2},
+    {q:'«A ellos ___ encantan los videojuegos.»', t:['me','te','le','les'], a:3},
+    {q:'Hvaða orð er KVENKYNS-fleirtala?', t:['los pendientes','las gafas','el bolso','el collar'], a:1},
+    {q:'«Mér líkar að lesa og synda» á spænsku:', t:['Me gusta leer y nadar','Me gustan leer y nadar','Yo gusto leer y nadar','Me gusta el leer y el nadar'], a:0, fb:'Eftir nafnháttum: alltaf gusta.'},
+    {q:'«La pescadería» er:', t:['ávaxtabúð','fiskbúð','kjötbúð','bakarí'], a:1},
+    {q:'«Þrjú lítri af mjólk» – veldu rétt:', t:['tres litros de leche','tres litro de leche','tres litros leche','tres de leche litros'], a:0},
+    {q:'«¿Cómo te queda la falda?» – «Te queda muy ___»:', t:['estrecho','bien','barato','ancho'], a:1},
+    {q:'«Til vinstri við sófann»:', t:['encima del sofá','a la derecha del sofá','a la izquierda del sofá','detrás del sofá'], a:2},
+    {q:'«Ella ___ una hermana.»', t:['es','está','hay','tiene'], a:3},
+    {q:'«Yo ___ los dientes por la mañana.» (cepillarse)', t:['cepillo','me cepillo','te cepillas','se cepilla'], a:1},
+    {q:'Hvaða orð passar EKKI saman: pescadería ↔ ?', t:['salmón','atún','manzana','bacalao'], a:2, fb:'Manzana er ávöxtur – ekki fiskur!'},
+    {q:'Skrifaðu: «Klukkan er hálf níu og ég borða kvöldmat.»', input:true, a:['son las ocho y media y ceno','son las ocho y media. ceno','son las ocho y media y yo ceno'], fb:'Son las ocho y media y ceno.'}
+  ]
+};
+
+function buildQuiz(id){
+  const list = quizzes[id];
+  const wrap = document.getElementById('quiz-' + id);
+  if (!wrap || !list) return;
+  list.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'q';
+    let opts = '';
+    if (q.input){
+      opts = '<div class="opts"><input type="text" autocomplete="off" placeholder="Skrifaðu svarið…"></div>';
+    } else {
+      opts = '<div class="opts">' + q.t.map(function(t,k){return '<label><input type="radio" name="'+id+'-'+i+'" value="'+k+'"> '+t+'</label>'}).join('') + '</div>';
+    }
+    div.innerHTML = '<div class="qtext">'+(i+1)+'. '+q.q+'</div>'+opts+'<div class="feedback"></div>';
+    wrap.appendChild(div);
+  });
+}
+Object.keys(quizzes).forEach(buildQuiz);
+
+document.querySelectorAll('button[data-quiz]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.quiz;
+    const list = quizzes[id];
+    const wrap = document.getElementById('quiz-' + id);
+    let correct = 0;
+    list.forEach((q, i) => {
+      const qDiv = wrap.children[i];
+      qDiv.classList.remove('correct','wrong');
+      const fb = qDiv.querySelector('.feedback');
+      let isOk = false;
+      if (q.input){
+        const v = (qDiv.querySelector('input[type=text]').value || '').trim().toLowerCase()
+          .replace(/[.,!?¿¡;:]/g,'').replace(/\s+/g,' ');
+        isOk = q.a.some(a => v === a.toLowerCase().trim().replace(/[.,!?¿¡;:]/g,'').replace(/\s+/g,' '));
+        fb.textContent = isOk ? '✔ Rétt!' : '✘ Rétt svar: ' + q.a[0] + (q.fb ? ' – '+q.fb : '');
+      } else {
+        const sel = qDiv.querySelector('input[type=radio]:checked');
+        if (sel){
+          isOk = parseInt(sel.value,10) === q.a;
+        }
+        fb.textContent = isOk ? '✔ Rétt!' : '✘ Rétt svar: ' + q.t[q.a] + (q.fb ? ' – '+q.fb : '');
+      }
+      qDiv.classList.add(isOk ? 'correct' : 'wrong');
+      if (isOk) correct++;
+    });
+    const r = document.getElementById('result-' + id);
+    const pct = Math.round((correct/list.length)*100);
+    let msg = '📊 Þú fékkst ' + correct + ' af ' + list.length + ' (' + pct + '%) rétt.';
+    if (pct===100) msg += ' 🎉 ¡Excelente!';
+    else if (pct>=80) msg += ' 👏 ¡Muy bien!';
+    else if (pct>=60) msg += ' 💪 ¡Sigue practicando!';
+    else msg += ' 📚 Lestu kaflann aftur og prófaðu aftur.';
+    r.textContent = msg;
+    r.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+});
+</script>
+</body>
+</html>
